@@ -1,0 +1,34 @@
+package com.estudos.Academia.database.model;
+
+import com.estudos.Academia.enums.Status;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "alunos")
+@NoArgsConstructor
+@AllArgsConstructor
+@Getter
+@Setter
+public class Aluno {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+
+    private String nome;
+    private String email;
+    private String telefone;
+    private LocalDate dataNascimento;
+    private String objetivo;
+    private LocalDateTime dataCadastro;
+
+    // para colocar o enum em String
+    @Enumerated(EnumType.STRING)
+    private Status status;
+
+}

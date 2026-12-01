@@ -1,0 +1,21 @@
+# lista os containers que Compose vai executar
+services:
+  postgres:
+    #    indica a imagem do PostegerSql que o DOcker vai baixar
+    image: postgres:17
+    #    dá um nome facil para reconhecer ao contaiber
+    container_name: academia-postgres
+    #    cria o conexão com o banco de dados
+    environment:
+      POSTGRES_DB: academia
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    #      encaminha a porta do computador para o docker
+    ports:
+      - "5432:5432"
+    #      guardar os dados do PostgreSql fora do ciclo de vida do container
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
