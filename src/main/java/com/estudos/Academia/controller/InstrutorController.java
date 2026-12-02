@@ -1,0 +1,61 @@
+package com.estudos.Academia.controller;
+
+
+import com.estudos.Academia.dto.InstrutorRequestDto;
+import com.estudos.Academia.dto.InstrutorResponseDto;
+import com.estudos.Academia.service.InstrutorService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/instrutores")
+@RequiredArgsConstructor
+public class InstrutorController {
+
+    private final InstrutorService instrutorService;
+
+    @GetMapping
+    public ResponseEntity<List<InstrutorResponseDto>> listarInstrutores() {
+        List<InstrutorResponseDto> listaInstrutor = instrutorService.listarInstrutor();
+
+        return ResponseEntity.ok(listaInstrutor);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<InstrutorResponseDto> buscarInstrutor(@PathVariable Long id){
+        Optional<InstrutorResponseDto> instrutorId = instrutorService.buscarInstrutorPorId(id);
+
+        if(instrutorId.isEmpty()){
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(instrutorId.get());
+    }
+
+    @PostMapping
+    public ResponseEntity<InstrutorResponseDto> cadastrarInstrutor(@RequestBody @Valid InstrutorRequestDto instrutorRequestDto){
+        InstrutorResponseDto instrutor = instrutorService.cadastrarInstrutor(instrutorRequestDto);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(instrutor);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<InstrutorResponseDto> atualizarInstrutor(@PathVariable Long id, @RequestBody @Valid InstrutorRequestDto instrutorRequestDto){
+        InstrutorResponseDto instrutor = instrutorService.atualizarInstrutor(id, instrutorRequestDto);
+
+        return ResponseEntity.ok(instrutor);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletarInstrutor(@PathVariable Long id){
+        instrutorService.deletarInstrutor(id);
+
+        return ResponseEntity.noContent().build();
+    }
+}

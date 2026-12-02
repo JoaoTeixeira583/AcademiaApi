@@ -29,4 +29,11 @@ public class Instrutor {
 
     @Enumerated(EnumType.STRING)
     private Status status;
+
+    @PrePersist
+    protected void iniciarAutomatico(){
+        if(this.status == null){
+            this.status = Status.ATIVO;
+        }
+    }
 }

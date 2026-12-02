@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 
 @Entity
@@ -29,5 +30,12 @@ public class Plano {
 
     @Enumerated(EnumType.STRING)
     private Status status;
+
+    @PrePersist
+    protected void iniciarAutomatico(){
+        if(this.status == null){
+            this.status = Status.ATIVO;
+        }
+    }
 
 }

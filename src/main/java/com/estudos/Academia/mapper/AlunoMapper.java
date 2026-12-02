@@ -3,7 +3,9 @@ package com.estudos.Academia.mapper;
 import com.estudos.Academia.database.model.Aluno;
 import com.estudos.Academia.dto.AlunoRequestDto;
 import com.estudos.Academia.dto.AlunoResponseDto;
+import org.springframework.stereotype.Component;
 
+@Component
 public class AlunoMapper {
 
     // metodo para transformar uma entity para dto

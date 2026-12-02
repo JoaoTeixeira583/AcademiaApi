@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "matriculas")
@@ -36,4 +37,14 @@ public class Matricula {
     @ManyToOne
     @JoinColumn(name = "plano_id")
     private Plano plano;
+
+    @PrePersist
+    protected void iniciarAutomatico(){
+        if(this.dataInicio == null){
+            this.dataInicio = LocalDate.from(LocalDateTime.now());
+        }
+        if(this.status == null){
+            this.status = Status.ATIVO;
+        }
+    }
 }

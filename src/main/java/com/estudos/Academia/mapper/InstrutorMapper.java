@@ -1,0 +1,37 @@
+package com.estudos.Academia.mapper;
+
+
+import com.estudos.Academia.database.model.Instrutor;
+import com.estudos.Academia.dto.InstrutorRequestDto;
+import com.estudos.Academia.dto.InstrutorResponseDto;
+import org.springframework.stereotype.Component;
+
+@Component
+public class InstrutorMapper {
+
+    // metodo para transformar uma entity para dto
+    public InstrutorResponseDto toDto(Instrutor instrutor){
+        return InstrutorResponseDto.builder()
+                .id(instrutor.getId())
+                .nome(instrutor.getNome())
+                .email(instrutor.getEmail())
+                .telefone(instrutor.getTelefone())
+                .especialidade(instrutor.getEspecialidade())
+                .dataContratacao(instrutor.getDataContratacao())
+                .status(instrutor.getStatus())
+                .build();
+    }
+
+    // metodo para transformar um dto para entity
+    public Instrutor toEntity(InstrutorRequestDto instrutorRequestDto){
+        Instrutor instrutor = new Instrutor();
+
+        instrutor.setNome(instrutorRequestDto.getNome());
+        instrutor.setEmail(instrutorRequestDto.getEmail());
+        instrutor.setTelefone(instrutorRequestDto.getTelefone());
+        instrutor.setEspecialidade(instrutorRequestDto.getEspecialidade());
+        instrutor.setDataContratacao(instrutorRequestDto.getDataContratacao());
+
+        return instrutor;
+    }
+}
