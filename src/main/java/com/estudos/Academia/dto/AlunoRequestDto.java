@@ -1,0 +1,28 @@
+package com.estudos.Academia.dto;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
+
+import java.time.LocalDate;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class AlunoRequestDto {
+
+    @NotBlank
+    private String nome;
+    @NotBlank
+    @Email
+    private String email;
+    @NotBlank
+    private String telefone;
+    @NotNull
+    private LocalDate dataNascimento;
+    @NotBlank
+    private String objetivo;
+}

@@ -27,10 +27,12 @@ public class Matricula {
     @Enumerated(EnumType.STRING)
     private Status status;
 
+    // fazer relação com aluno
     @ManyToOne
     @JoinColumn(name = "aluno_id")
     private Aluno aluno;
 
+    // fazer relação com plano
     @ManyToOne
     @JoinColumn(name = "plano_id")
     private Plano plano;

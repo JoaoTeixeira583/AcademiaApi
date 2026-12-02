@@ -31,4 +31,15 @@ public class Aluno {
     @Enumerated(EnumType.STRING)
     private Status status;
 
+    // para preenche antes de ser inserida pela primeira vez no banco de dados
+    @PrePersist
+    protected void iniciarAutomatico(){
+        if(this.dataCadastro == null){
+            this.dataCadastro = LocalDateTime.now();
+        }
+        if(this.status == null){
+            this.status = Status.ATIVO;
+        }
+    }
+
 }
