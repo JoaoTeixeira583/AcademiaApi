@@ -9,6 +9,7 @@ import com.estudos.Academia.database.repository.MatriculaRepository;
 import com.estudos.Academia.database.repository.PlanoRepository;
 import com.estudos.Academia.dto.MatriculaRequestDto;
 import com.estudos.Academia.dto.MatriculaResponseDto;
+import com.estudos.Academia.enums.Status;
 import com.estudos.Academia.mapper.MatriculaMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -96,5 +97,36 @@ public class MatriculaService {
         } else {
             throw new RuntimeException("Erro ao deletar matricula");
         }
+    }
+
+    // para ver se a matricula esta valida no dia de hoje
+    public boolean estaVigente(Matricula matricula){
+        if(matricula.getStatus() != Status.ATIVO){
+             return false;
+         }
+        if(matricula.getDataInicio() == null || matricula.getDataFim() == null){
+            return false;
+        }
+
+        // pegar data atual
+        LocalDate dataAtual = LocalDate.now();
+
+        // !isBefore(dataInicio) significa que hoje é igual ou posterior ao início.
+        // !isAfter(dataFim) significa que hoje é igual ou anterior ao término.
+        return !dataAtual.isBefore(matricula.getDataInicio())
+                && !dataAtual.isAfter(matricula.getDataFim());
+    }
+
+    public boolean alunoTemMatriculaVigente(Long idAluno){
+        List<Matricula> listaMatricula = matriculaRepository.findByAluno_IdAndStatus(idAluno, Status.ATIVO);
+
+        // para percorrer cada matricula da lista de matriculas
+        for (Matricula matricula:listaMatricula){
+            if(estaVigente(matricula)){
+                return true;
+            }
+        }
+
+        return false;
     }
 }
