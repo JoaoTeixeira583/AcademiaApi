@@ -1,0 +1,61 @@
+package com.estudos.Academia.service.presenca;
+
+import com.estudos.Academia.database.model.aluno.Aluno;
+import com.estudos.Academia.database.model.presenca.Presenca;
+import com.estudos.Academia.database.repository.aluno.AlunoRepository;
+import com.estudos.Academia.database.repository.presenca.PresencaRepository;
+import com.estudos.Academia.dto.presenca.PresencaRequestDto;
+import com.estudos.Academia.dto.presenca.PresencaResponseDto;
+import com.estudos.Academia.mapper.presenca.PresencaMapper;
+import com.estudos.Academia.service.matricula.MatriculaService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class PresencaService {
+
+    private final PresencaRepository presencaRepository;
+    private final AlunoRepository alunoRepository;
+    private final MatriculaService matriculaService;
+    private final PresencaMapper presencaMapper;
+
+    // para registrar um checkin
+    public PresencaResponseDto registrarCheckin(PresencaRequestDto presencaRequestDto){
+        Optional<Aluno> alunoId = alunoRepository.findById(presencaRequestDto.getIdAluno());
+        if(alunoId.isEmpty()){
+            throw new RuntimeException("Aluno com ID informado não foi encontrado.");
+        }
+        Aluno aluno = alunoId.get();
+
+        boolean matriculaVigente = matriculaService.alunoTemMatriculaVigente(aluno.getId());
+
+        if(!matriculaVigente){
+            throw new RuntimeException("O aluno não possui matrícula vigente para realizar o check-in.");
+        }
+
+        Presenca presenca = new Presenca();
+        presenca.setAluno(aluno);
+        presenca.setDataHoraCheckin(LocalDateTime.now());
+
+        return presencaMapper.toDto(presencaRepository.save(presenca));
+    }
+
+    // metodo para listar presenca do aluno
+    public List<PresencaResponseDto> listarPresencasDoAluno(Long idAluno){
+
+        if(alunoRepository.findById(idAluno).isEmpty()){
+            throw new RuntimeException("Aluno não encontrado.");
+        }
+
+        List<Presenca> listPresenca = presencaRepository.findByAluno_idOrderByDataHoraCheckinDesc(idAluno);
+
+        return listPresenca.stream()
+                .map(presenca -> presencaMapper.toDto(presenca))
+                .toList();
+    }
+}
