@@ -29,12 +29,12 @@ public class Matricula {
     private Status status;
 
     // fazer relação com aluno
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "aluno_id")
     private Aluno aluno;
 
     // fazer relação com plano
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "plano_id")
     private Plano plano;
 

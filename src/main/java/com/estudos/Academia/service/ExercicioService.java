@@ -41,7 +41,14 @@ public class ExercicioService {
 
 
     public ExercicioResponseDto cadastrarExercicio(ExercicioRequestDto dto){
-        Exercicio exercicio = exercicioRepository.save(exercicioMapper.toEntity(dto));
+        Equipamento equipamento = null;
+
+        if(dto.getEquipamentoId() != null){
+            equipamento = equipamentoRepository.findById(dto.getEquipamentoId())
+                    .orElseThrow(() -> new RuntimeException("Equipamento não encontrado"));
+        }
+
+        Exercicio exercicio = exercicioRepository.save(exercicioMapper.toEntity(dto,equipamento));
 
         return exercicioMapper.toDto(exercicio);
     }

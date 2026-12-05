@@ -1,9 +1,9 @@
 package com.estudos.Academia.controller;
 
 
-import com.estudos.Academia.dto.EquipamentoRequestDto;
-import com.estudos.Academia.dto.EquipamentoResponseDto;
-import com.estudos.Academia.service.EquipamentoService;
+import com.estudos.Academia.dto.ExercicioRequestDto;
+import com.estudos.Academia.dto.ExercicioResponseDto;
+import com.estudos.Academia.service.ExercicioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -14,47 +14,47 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/equipamentos")
+@RequestMapping("/exercicios")
 @RequiredArgsConstructor
 public class ExercicioController {
 
-    private final EquipamentoService equipamentoService;
+    private final ExercicioService exercicioService;
 
     @GetMapping
-    public ResponseEntity<List<EquipamentoResponseDto>> listarAlunos(){
-        List<EquipamentoResponseDto> listaEquipamentos = equipamentoService.listarEquipamentos();
+    public ResponseEntity<List<ExercicioResponseDto>> listarExercicios(){
+        List<ExercicioResponseDto> listaExercicios = exercicioService.listarExercicios();
 
-        return ResponseEntity.ok(listaEquipamentos);
+        return ResponseEntity.ok(listaExercicios);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<EquipamentoResponseDto> buscarEquipamento(@PathVariable Long id){
-        Optional<EquipamentoResponseDto> equipamentoId = equipamentoService.buscarEquipamentoPorId(id);
+    public ResponseEntity<ExercicioResponseDto> buscarExercicio(@PathVariable Long id){
+        Optional<ExercicioResponseDto> exercicioId = exercicioService.buscarExerciciosPorId(id);
 
-        if(equipamentoId.isEmpty()){
+        if(exercicioId.isEmpty()){
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(equipamentoId.get());
+        return ResponseEntity.ok(exercicioId.get());
     }
 
     @PostMapping
-    public ResponseEntity<EquipamentoResponseDto> cadastrarEquipamento(@RequestBody @Valid EquipamentoRequestDto equipamentoRequestDto){
-        EquipamentoResponseDto equipamento = equipamentoService.cadastrarEquipamento(equipamentoRequestDto);
+    public ResponseEntity<ExercicioResponseDto> cadastrarExercicio(@RequestBody @Valid ExercicioRequestDto exercicioRequestDto){
+        ExercicioResponseDto exercicio = exercicioService.cadastrarExercicio(exercicioRequestDto);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(equipamento);
+        return ResponseEntity.status(HttpStatus.CREATED).body(exercicio);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<EquipamentoResponseDto> atualizarEquipamento(@PathVariable Long id, @RequestBody @Valid EquipamentoRequestDto equipamentoRequestDto){
-        EquipamentoResponseDto equipamento = equipamentoService.atualizarEquipamento(id, equipamentoRequestDto);
+    public ResponseEntity<ExercicioResponseDto> atualizarExercicio(@PathVariable Long id, @RequestBody @Valid ExercicioRequestDto exercicioRequestDto){
+        ExercicioResponseDto exercicio = exercicioService.atualizarExercicios(id, exercicioRequestDto);
 
-        return ResponseEntity.ok(equipamento);
+        return ResponseEntity.ok(exercicio);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletarAluno(@PathVariable Long id){
-        equipamentoService.deletarEquipamento(id);
+    public ResponseEntity<Void> deletarExercicio(@PathVariable Long id){
+        exercicioService.deletarExercicio(id);
 
         return ResponseEntity.noContent().build();
     }

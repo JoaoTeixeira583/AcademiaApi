@@ -27,14 +27,8 @@ public class ExercicioMapper {
     }
 
     // metodo para transformar um dto para entity
-    public Exercicio toEntity(ExercicioRequestDto exercicioRequestDto){
+    public Exercicio toEntity(ExercicioRequestDto exercicioRequestDto,Equipamento equipamento){
         Exercicio exercicio = new Exercicio();
-
-        Equipamento equipamento = null;
-        if(exercicio.getEquipamento() != null){
-            equipamento = exercicio.getEquipamento();
-        }
-
         exercicio.setNome(exercicioRequestDto.getNome());
         exercicio.setDescricao(exercicioRequestDto.getDescricao());
         exercicio.setGrupoMuscular(exercicioRequestDto.getGrupoMuscular());

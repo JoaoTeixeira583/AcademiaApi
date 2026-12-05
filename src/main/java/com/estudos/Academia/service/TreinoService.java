@@ -1,0 +1,96 @@
+package com.estudos.Academia.service;
+
+
+import com.estudos.Academia.database.model.*;
+import com.estudos.Academia.database.repository.*;
+import com.estudos.Academia.dto.TreinoRequestDto;
+import com.estudos.Academia.dto.TreinoResponseDto;
+import com.estudos.Academia.mapper.TreinoMapper;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class TreinoService {
+
+    private final TreinoRepository treinoRepository;
+    private final TreinoMapper treinoMapper;
+    private final AlunoRepository alunoRepository;
+    private final InstrutorRepository instrutorRepository;
+
+
+    public List<TreinoResponseDto> listarTreinos(){
+        List<Treino> listaTreino = treinoRepository.findAll();
+
+        return listaTreino.stream()
+                .map(treino -> treinoMapper.toDto(treino))
+                .toList();
+    }
+
+
+    public Optional<TreinoResponseDto> buscarTreinosPorId(Long id){
+        Optional<Treino> treinoId = treinoRepository.findById(id);
+
+        return treinoId.map(
+                treino -> treinoMapper.toDto(treino)
+        );
+    }
+
+
+    public TreinoResponseDto cadastrarTreinos(TreinoRequestDto dto){
+        Aluno aluno = null;
+        Instrutor instrutor = null;
+
+        if(dto.getIdAluno() != null){
+            aluno = alunoRepository.findById(dto.getIdAluno())
+                    .orElseThrow(() -> new RuntimeException("Aluno não encontrado"));
+        }
+        if(dto.getIdInstrutor() != null){
+            instrutor = instrutorRepository.findById(dto.getIdInstrutor())
+                    .orElseThrow(() -> new RuntimeException("Instrutor não encontrado"));
+        }
+
+        Treino treino = treinoRepository.save(treinoMapper.toEntity(dto,aluno,instrutor));
+
+        return treinoMapper.toDto(treino);
+    }
+
+
+    public TreinoResponseDto atualizarTreinos(Long id, TreinoRequestDto dto){
+        Treino treino = treinoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Erro ao encontrar treino"));
+
+       Aluno aluno = null;
+       Instrutor instrutor = null;
+
+       if(dto.getIdAluno() != null){
+           aluno = alunoRepository.findById(dto.getIdAluno())
+                   .orElseThrow(() -> new RuntimeException("Aluno não encontrado"));
+       }
+        if(dto.getIdInstrutor() != null){
+            instrutor = instrutorRepository.findById(dto.getIdInstrutor())
+                    .orElseThrow(() -> new RuntimeException("Instrutor não encontrado"));
+        }
+
+        treino.setNome(dto.getNome());
+        treino.setDescricao(dto.getDescricao());
+        treino.setInstrutor(instrutor);
+        treino.setAluno(aluno);
+
+        Treino treinoAtualizado = treinoRepository.save(treino);
+
+        return treinoMapper.toDto(treinoAtualizado);
+    }
+
+
+    public void deletarTreinos(Long id){
+        if(treinoRepository.existsById(id)){
+            treinoRepository.deleteById(id);
+        } else {
+            throw new RuntimeException("Erro ao deletar treino");
+        }
+    }
+}

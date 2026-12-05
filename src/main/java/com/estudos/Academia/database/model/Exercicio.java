@@ -22,7 +22,7 @@ public class Exercicio {
     private String descricao;
     private String grupoMuscular;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "equipamento_id")
     private Equipamento equipamento;
 }
