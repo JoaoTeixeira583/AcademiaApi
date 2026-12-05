@@ -1,20 +1,20 @@
 package com.estudos.Academia.exception;
 
-
 import com.estudos.Academia.dto.ApiErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> tratarErroGenerico(Exception ex,HttpServletRequest request){
@@ -53,6 +53,34 @@ public class GlobalExceptionHandler {
                 .build();
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(apiErrorResponse);
+    }
+
+    // JSON malformado, data em formato errado ou tipo incompatível no corpo da requisição
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiErrorResponse> tratarCorpoInvalido(HttpMessageNotReadableException ex,HttpServletRequest request){
+        ApiErrorResponse apiErrorResponse = ApiErrorResponse.builder()
+                .dataHorarioErro(LocalDateTime.now())
+                .status(400)
+                .erro("Bad Request")
+                .mensagem("Corpo da requisição inválido ou malformado")
+                .path(request.getRequestURI())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(apiErrorResponse);
+    }
+
+    // parâmetro da URL com tipo errado, ex: /alunos/abc
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiErrorResponse> tratarParametroInvalido(MethodArgumentTypeMismatchException ex,HttpServletRequest request){
+        ApiErrorResponse apiErrorResponse = ApiErrorResponse.builder()
+                .dataHorarioErro(LocalDateTime.now())
+                .status(400)
+                .erro("Bad Request")
+                .mensagem("O parâmetro '" + ex.getName() + "' possui um valor inválido")
+                .path(request.getRequestURI())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(apiErrorResponse);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
