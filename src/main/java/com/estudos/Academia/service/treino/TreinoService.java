@@ -9,6 +9,7 @@ import com.estudos.Academia.database.repository.instrutor.InstrutorRepository;
 import com.estudos.Academia.database.repository.treino.TreinoRepository;
 import com.estudos.Academia.dto.treino.TreinoRequestDto;
 import com.estudos.Academia.dto.treino.TreinoResponseDto;
+import com.estudos.Academia.exception.RecursoNaoEncontradoException;
 import com.estudos.Academia.mapper.treino.TreinoMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -50,11 +51,11 @@ public class TreinoService {
 
         if(dto.getIdAluno() != null){
             aluno = alunoRepository.findById(dto.getIdAluno())
-                    .orElseThrow(() -> new RuntimeException("Aluno não encontrado"));
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado"));
         }
         if(dto.getIdInstrutor() != null){
             instrutor = instrutorRepository.findById(dto.getIdInstrutor())
-                    .orElseThrow(() -> new RuntimeException("Instrutor não encontrado"));
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Instrutor não encontrado"));
         }
 
         Treino treino = treinoRepository.save(treinoMapper.toEntity(dto,aluno,instrutor));
@@ -65,18 +66,18 @@ public class TreinoService {
 
     public TreinoResponseDto atualizarTreinos(Long id, TreinoRequestDto dto){
         Treino treino = treinoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar treino"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar treino"));
 
-       Aluno aluno = null;
-       Instrutor instrutor = null;
+        Aluno aluno = null;
+        Instrutor instrutor = null;
 
-       if(dto.getIdAluno() != null){
-           aluno = alunoRepository.findById(dto.getIdAluno())
-                   .orElseThrow(() -> new RuntimeException("Aluno não encontrado"));
-       }
+        if(dto.getIdAluno() != null){
+            aluno = alunoRepository.findById(dto.getIdAluno())
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado"));
+        }
         if(dto.getIdInstrutor() != null){
             instrutor = instrutorRepository.findById(dto.getIdInstrutor())
-                    .orElseThrow(() -> new RuntimeException("Instrutor não encontrado"));
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Instrutor não encontrado"));
         }
 
         treino.setNome(dto.getNome());
@@ -94,7 +95,7 @@ public class TreinoService {
         if(treinoRepository.existsById(id)){
             treinoRepository.deleteById(id);
         } else {
-            throw new RuntimeException("Erro ao deletar treino");
+            throw new RecursoNaoEncontradoException("Erro ao deletar treino");
         }
     }
 }

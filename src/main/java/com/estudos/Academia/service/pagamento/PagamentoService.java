@@ -7,6 +7,8 @@ import com.estudos.Academia.database.repository.pagamento.PagamentoRepository;
 import com.estudos.Academia.dto.pagamento.PagamentoRequestDto;
 import com.estudos.Academia.dto.pagamento.PagamentoResponseDTO;
 import com.estudos.Academia.enums.pagamento.StatusPagamento;
+import com.estudos.Academia.exception.RecursoNaoEncontradoException;
+import com.estudos.Academia.exception.RegraNegocioException;
 import com.estudos.Academia.mapper.pagamento.PagamentoMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,7 +29,7 @@ public class PagamentoService {
     public PagamentoResponseDTO criarPagamento(PagamentoRequestDto dto,Long matriculaId){
 
         Matricula matricula = matriculaRepository.findById(matriculaId)
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar matricula"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar matricula"));
 
         Pagamento pagamento = pagamentoRepository.save(pagamentoMapper.toEntity(dto,matricula));
 
@@ -37,7 +39,7 @@ public class PagamentoService {
     public List<PagamentoResponseDTO> listarPagamentosDaMatricula(Long matriculaId){
 
         Matricula matricula = matriculaRepository.findById(matriculaId)
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar matricula"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar matricula"));
 
         List<Pagamento> listaPagamentos = pagamentoRepository.findByMatricula_IdOrderByDataVencimentoDesc(matriculaId);
 
@@ -48,16 +50,18 @@ public class PagamentoService {
 
     public PagamentoResponseDTO marcarPagamentoComoPago(Long idPagamento,Long idMatricula){
         Pagamento pagamento = pagamentoRepository.findById(idPagamento)
-                        .orElseThrow(() -> new RuntimeException("Erro ao encontrar pagamento"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar pagamento"));
 
         Matricula matricula = matriculaRepository.findById(idMatricula)
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar matricula"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar matricula"));
 
         // para ver se o id do objeto pagamento e igual ao id da matricula
         if (pagamento.getMatricula() == null
                 || !pagamento.getMatricula().getId().equals(matricula.getId())) {
-            throw new RuntimeException("O pagamento não pertence a essa matrícula");
+            throw new RegraNegocioException("O pagamento não pertence a essa matrícula");
         }
+
+        validarPagamentoPendente(pagamento);
 
         pagamento.setStatus(StatusPagamento.PAGO);
         pagamento.setDataPagamento(LocalDateTime.now());
@@ -66,5 +70,11 @@ public class PagamentoService {
         PagamentoResponseDTO pagamentoResponseDTO = pagamentoMapper.toDto(pagamento);
 
         return pagamentoResponseDTO;
+    }
+
+    public void validarPagamentoPendente(Pagamento pagamento){
+        if(pagamento.getStatus() == StatusPagamento.PAGO){
+            throw new RegraNegocioException("Este pagamento já foi realizado.");
+        }
     }
 }

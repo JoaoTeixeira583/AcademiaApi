@@ -7,6 +7,7 @@ import com.estudos.Academia.database.repository.equipamento.EquipamentoRepositor
 import com.estudos.Academia.database.repository.exercicio.ExercicioRepository;
 import com.estudos.Academia.dto.exercicio.ExercicioRequestDto;
 import com.estudos.Academia.dto.exercicio.ExercicioResponseDto;
+import com.estudos.Academia.exception.RecursoNaoEncontradoException;
 import com.estudos.Academia.mapper.exercicio.ExercicioMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -46,7 +47,7 @@ public class ExercicioService {
 
         if(dto.getEquipamentoId() != null){
             equipamento = equipamentoRepository.findById(dto.getEquipamentoId())
-                    .orElseThrow(() -> new RuntimeException("Equipamento não encontrado"));
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Equipamento não encontrado"));
         }
 
         Exercicio exercicio = exercicioRepository.save(exercicioMapper.toEntity(dto,equipamento));
@@ -57,19 +58,19 @@ public class ExercicioService {
 
     public ExercicioResponseDto atualizarExercicios(Long id, ExercicioRequestDto dto){
         Exercicio exercicio = exercicioRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar exercicios"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar exercicios"));
 
-       Equipamento equipamento = null;
+        Equipamento equipamento = null;
 
-       if(dto.getEquipamentoId() != null){
-           equipamento = equipamentoRepository.findById(dto.getEquipamentoId())
-                   .orElseThrow(() -> new RuntimeException("Equipamento não encontrado"));
-       }
+        if(dto.getEquipamentoId() != null){
+            equipamento = equipamentoRepository.findById(dto.getEquipamentoId())
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Equipamento não encontrado"));
+        }
 
-       exercicio.setNome(dto.getNome());
-       exercicio.setDescricao(dto.getDescricao());
-       exercicio.setGrupoMuscular(dto.getGrupoMuscular());
-       exercicio.setEquipamento(equipamento);
+        exercicio.setNome(dto.getNome());
+        exercicio.setDescricao(dto.getDescricao());
+        exercicio.setGrupoMuscular(dto.getGrupoMuscular());
+        exercicio.setEquipamento(equipamento);
 
         Exercicio exercicioAtualizado = exercicioRepository.save(exercicio);
 
@@ -81,7 +82,7 @@ public class ExercicioService {
         if(exercicioRepository.existsById(id)){
             exercicioRepository.deleteById(id);
         } else {
-            throw new RuntimeException("Erro ao deletar exercicio");
+            throw new RecursoNaoEncontradoException("Erro ao deletar exercicio");
         }
     }
 }

@@ -4,6 +4,7 @@ import com.estudos.Academia.database.model.aluno.Aluno;
 import com.estudos.Academia.database.repository.aluno.AlunoRepository;
 import com.estudos.Academia.dto.aluno.AlunoRequestDto;
 import com.estudos.Academia.dto.aluno.AlunoResponseDto;
+import com.estudos.Academia.exception.RecursoNaoEncontradoException;
 import com.estudos.Academia.mapper.aluno.AlunoMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -24,7 +25,7 @@ public class AlunoService {
 
         return listaAluno.stream()
                 .map(aluno -> (
-                    alunoMapper.toDto(aluno)
+                        alunoMapper.toDto(aluno)
                 ))
                 .toList();
     }
@@ -48,7 +49,7 @@ public class AlunoService {
     // atualizar aluno por Id
     public AlunoResponseDto atualizarAluno(Long id, AlunoRequestDto dto){
         Aluno aluno = alunoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar aluno"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar aluno"));
 
         aluno.setNome(dto.getNome());
         aluno.setEmail(dto.getEmail());
@@ -66,7 +67,7 @@ public class AlunoService {
         if(alunoRepository.existsById(id)){
             alunoRepository.deleteById(id);
         } else {
-            throw new RuntimeException("Erro ao deletar aluno");
+            throw new RecursoNaoEncontradoException("Erro ao deletar aluno");
         }
     }
 }

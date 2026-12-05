@@ -5,6 +5,7 @@ import com.estudos.Academia.database.model.equipamento.Equipamento;
 import com.estudos.Academia.database.repository.equipamento.EquipamentoRepository;
 import com.estudos.Academia.dto.equipamento.EquipamentoRequestDto;
 import com.estudos.Academia.dto.equipamento.EquipamentoResponseDto;
+import com.estudos.Academia.exception.RecursoNaoEncontradoException;
 import com.estudos.Academia.mapper.equipamento.EquipamentoMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -47,10 +48,10 @@ public class EquipamentoService {
 
     public EquipamentoResponseDto atualizarEquipamento(Long id, EquipamentoRequestDto dto){
         Equipamento equipamento = equipamentoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar equipamento"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar equipamento"));
 
-       equipamento.setNome(dto.getNome());
-       equipamento.setDescricao(dto.getDescricao());
+        equipamento.setNome(dto.getNome());
+        equipamento.setDescricao(dto.getDescricao());
 
         Equipamento equipamentoAtualizado = equipamentoRepository.save(equipamento);
 
@@ -62,7 +63,7 @@ public class EquipamentoService {
         if(equipamentoRepository.existsById(id)){
             equipamentoRepository.deleteById(id);
         } else {
-            throw new RuntimeException("Erro ao deletar equipamento");
+            throw new RecursoNaoEncontradoException("Erro ao deletar equipamento");
         }
     }
 }

@@ -6,6 +6,7 @@ import com.estudos.Academia.database.model.plano.Plano;
 import com.estudos.Academia.database.repository.plano.PlanoRepository;
 import com.estudos.Academia.dto.plano.PlanoRequestDto;
 import com.estudos.Academia.dto.plano.PlanoResponseDto;
+import com.estudos.Academia.exception.RecursoNaoEncontradoException;
 import com.estudos.Academia.mapper.plano.PlanoMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,7 +27,7 @@ public class PlanoService {
 
         return listaPlanos.stream()
                 .map(planos -> (
-                    planoMapper.toDto(planos)
+                        planoMapper.toDto(planos)
                 ))
                 .toList();
     }
@@ -50,7 +51,7 @@ public class PlanoService {
     // atualizar plano por Id
     public PlanoResponseDto atualizarPlano(Long id, PlanoRequestDto dto){
         Plano plano = planoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar plano"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar plano"));
 
         plano.setNome(dto.getNome());
         plano.setDescricao(dto.getDescricao());
@@ -68,7 +69,7 @@ public class PlanoService {
         if(planoRepository.existsById(id)){
             planoRepository.deleteById(id);
         } else {
-            throw new RuntimeException("Erro ao deletar plano");
+            throw new RecursoNaoEncontradoException("Erro ao deletar plano");
         }
     }
 }

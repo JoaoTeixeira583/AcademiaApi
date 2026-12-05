@@ -6,6 +6,7 @@ import com.estudos.Academia.database.repository.aula.AulaRepository;
 import com.estudos.Academia.database.repository.instrutor.InstrutorRepository;
 import com.estudos.Academia.dto.aula.AulaRequestDto;
 import com.estudos.Academia.dto.aula.AulaResponseDto;
+import com.estudos.Academia.exception.RecursoNaoEncontradoException;
 import com.estudos.Academia.mapper.aula.AulaMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,7 +34,7 @@ public class AulaService {
 
     public AulaResponseDto criarAula(AulaRequestDto dto){
         Instrutor instrutor = instrutorRepository.findById(dto.getIdInstrutor())
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar instrutor"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar instrutor"));
 
         Aula aula = aulaRepository.save(aulaMapper.toEntity(dto, instrutor));
 
@@ -47,10 +48,10 @@ public class AulaService {
 
     public AulaResponseDto atualizarAula(Long id, AulaRequestDto dto){
         Aula aula = aulaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar aula"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar aula"));
 
         Instrutor instrutor = instrutorRepository.findById(dto.getIdInstrutor())
-                        .orElseThrow(() -> new RuntimeException("Erro ao encontrar instrutor"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar instrutor"));
 
         aula.setNome(dto.getNome());
         aula.setDescricao(dto.getDescricao());

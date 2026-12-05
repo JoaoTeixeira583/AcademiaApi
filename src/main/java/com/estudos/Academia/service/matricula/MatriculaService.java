@@ -10,6 +10,7 @@ import com.estudos.Academia.database.repository.plano.PlanoRepository;
 import com.estudos.Academia.dto.matricula.MatriculaRequestDto;
 import com.estudos.Academia.dto.matricula.MatriculaResponseDto;
 import com.estudos.Academia.enums.Status;
+import com.estudos.Academia.exception.RecursoNaoEncontradoException;
 import com.estudos.Academia.mapper.matricula.MatriculaMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -34,7 +35,7 @@ public class MatriculaService {
 
         return listaMatriculas.stream()
                 .map(matriculas -> (
-                    matriculaMapper.toDto(matriculas)
+                        matriculaMapper.toDto(matriculas)
                 ))
                 .toList();
     }
@@ -51,10 +52,10 @@ public class MatriculaService {
     // para cadastro de um plano
     public MatriculaResponseDto cadastrarMatricula(MatriculaRequestDto dto){
         Aluno aluno = alunoRepository.findById(dto.getIdAluno())
-                .orElseThrow(() -> new RuntimeException("Aluno não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado"));
 
         Plano plano = planoRepository.findById(dto.getIdPlano())
-                .orElseThrow(() -> new RuntimeException("Plano não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Plano não encontrado"));
 
         Matricula matricula = matriculaMapper.toEntity(dto, aluno, plano);
 
@@ -70,14 +71,14 @@ public class MatriculaService {
 
     // atualizar plano por Id
     public MatriculaResponseDto atualizarMatricula(Long id, MatriculaRequestDto dto){
-         Matricula matricula = matriculaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar matricula"));
+        Matricula matricula = matriculaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar matricula"));
 
         Aluno aluno = alunoRepository.findById(dto.getIdAluno())
-                .orElseThrow(() -> new RuntimeException("Aluno não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado"));
 
         Plano plano = planoRepository.findById(dto.getIdPlano())
-                .orElseThrow(() -> new RuntimeException("Plano não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Plano não encontrado"));
 
         matricula.setAluno(aluno);
         matricula.setPlano(plano);
@@ -95,15 +96,15 @@ public class MatriculaService {
         if(matriculaRepository.existsById(id)){
             matriculaRepository.deleteById(id);
         } else {
-            throw new RuntimeException("Erro ao deletar matricula");
+            throw new RecursoNaoEncontradoException("Erro ao deletar matricula");
         }
     }
 
     // para ver se a matricula esta valida no dia de hoje
     public boolean estaVigente(Matricula matricula){
         if(matricula.getStatus() != Status.ATIVO){
-             return false;
-         }
+            return false;
+        }
         if(matricula.getDataInicio() == null || matricula.getDataFim() == null){
             return false;
         }

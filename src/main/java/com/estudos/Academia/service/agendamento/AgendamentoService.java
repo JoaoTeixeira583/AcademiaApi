@@ -9,6 +9,8 @@ import com.estudos.Academia.database.repository.aula.AulaRepository;
 import com.estudos.Academia.dto.agendamento.AgendamentoRequestDto;
 import com.estudos.Academia.dto.agendamento.AgendamentoResponseDto;
 import com.estudos.Academia.enums.agendamento.StatusAgendamento;
+import com.estudos.Academia.exception.RecursoNaoEncontradoException;
+import com.estudos.Academia.exception.RegraNegocioException;
 import com.estudos.Academia.mapper.agendamento.AgendamentoMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,27 +30,27 @@ public class AgendamentoService {
 
     public AgendamentoResponseDto agendarAluno(Long idAluno,AgendamentoRequestDto dto){
         Aluno aluno = alunoRepository.findById(idAluno)
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar aluno"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar aluno"));
 
         Aula aula = aulaRepository.findById(dto.getAulaId())
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar aula"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar aula"));
 
         boolean agendamentoDuplicado = agendamentoRepository.existsByAluno_IdAndAula_IdAndStatus(idAluno, dto.getAulaId(), StatusAgendamento.CONFIRMADO);
 
         if(agendamentoDuplicado){
-            throw new RuntimeException("o aluno já tem uma reserva confirmada para essa aula.");
+            throw new RegraNegocioException("o aluno já tem uma reserva confirmada para essa aula.");
         }
 
         long quantidadeAgendamentosConfirmados = agendamentoRepository.countByAula_IdAndStatus(dto.getAulaId(), StatusAgendamento.CONFIRMADO);
 
         if(quantidadeAgendamentosConfirmados >= aula.getCapacidade()){
-            throw new RuntimeException("Não há vagas disponíveis para essa aula.");
+            throw new RegraNegocioException("Não há vagas disponíveis para essa aula.");
         }
         // para verificar se a aula e ainda e futura
         if(aula.getDataHoraInicio() == null
-              || !aula.getDataHoraInicio().isAfter(LocalDateTime.now())
+                || !aula.getDataHoraInicio().isAfter(LocalDateTime.now())
         ){
-            throw new RuntimeException("Não é possível agendar uma aula que já começou ou passou.");
+            throw new RegraNegocioException("Não é possível agendar uma aula que já começou ou passou.");
         }
 
         Agendamento agendamento = agendamentoMapper.toEntity(dto,aluno,aula);
@@ -58,7 +60,7 @@ public class AgendamentoService {
 
     public List<AgendamentoResponseDto> listarAgendamentosDoAluno(Long idAluno){
         Aluno aluno = alunoRepository.findById(idAluno)
-                .orElseThrow(()-> new RuntimeException("Erro ao encontrar aluno"));
+                .orElseThrow(()-> new RecursoNaoEncontradoException("Erro ao encontrar aluno"));
 
         List<Agendamento> listaAgendamento = agendamentoRepository.findByAluno_IdOrderByDataHoraAgendamentoDesc(idAluno);
 
@@ -69,16 +71,16 @@ public class AgendamentoService {
 
     public AgendamentoResponseDto cancelarAgendamento(Long idAluno,Long idAgendamento){
         Agendamento agendamento = agendamentoRepository.findById(idAgendamento)
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar agendamento"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar agendamento"));
 
         Aluno aluno = alunoRepository.findById(idAluno)
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar aluno"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar aluno"));
 
         if(!agendamento.getAluno().getId().equals(aluno.getId())){
-            throw new RuntimeException("Este agendamento não pertence ao aluno informado.");
+            throw new RegraNegocioException("Este agendamento não pertence ao aluno informado.");
         }
         if(!agendamento.getStatus().equals(StatusAgendamento.CONFIRMADO)){
-            throw new RuntimeException("Este agendamento não está confirmado e não pode ser cancelado.");
+            throw new RegraNegocioException("Este agendamento não está confirmado e não pode ser cancelado.");
         }
 
 

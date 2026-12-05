@@ -5,6 +5,7 @@ import com.estudos.Academia.database.model.instrutor.Instrutor;
 import com.estudos.Academia.database.repository.instrutor.InstrutorRepository;
 import com.estudos.Academia.dto.instrutor.InstrutorRequestDto;
 import com.estudos.Academia.dto.instrutor.InstrutorResponseDto;
+import com.estudos.Academia.exception.RecursoNaoEncontradoException;
 import com.estudos.Academia.mapper.instrutor.InstrutorMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,7 +26,7 @@ public class InstrutorService {
 
         return listaInstrutor.stream()
                 .map(instrutor -> (
-                    instrutorMapper.toDto(instrutor)
+                        instrutorMapper.toDto(instrutor)
                 ))
                 .toList();
     }
@@ -49,7 +50,7 @@ public class InstrutorService {
     // atualizar instrutor por Id
     public InstrutorResponseDto atualizarInstrutor(Long id, InstrutorRequestDto dto){
         Instrutor instrutor = instrutorRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar instrutor"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar instrutor"));
 
         instrutor.setNome(dto.getNome());
         instrutor.setEmail(dto.getEmail());
@@ -68,7 +69,7 @@ public class InstrutorService {
         if(instrutorRepository.existsById(id)){
             instrutorRepository.deleteById(id);
         } else {
-            throw new RuntimeException("Erro ao deletar instrutor");
+            throw new RecursoNaoEncontradoException("Erro ao deletar instrutor");
         }
     }
 }

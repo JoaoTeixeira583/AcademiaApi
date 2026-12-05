@@ -6,6 +6,8 @@ import com.estudos.Academia.database.repository.aluno.AlunoRepository;
 import com.estudos.Academia.database.repository.presenca.PresencaRepository;
 import com.estudos.Academia.dto.presenca.PresencaRequestDto;
 import com.estudos.Academia.dto.presenca.PresencaResponseDto;
+import com.estudos.Academia.exception.RecursoNaoEncontradoException;
+import com.estudos.Academia.exception.RegraNegocioException;
 import com.estudos.Academia.mapper.presenca.PresencaMapper;
 import com.estudos.Academia.service.matricula.MatriculaService;
 import lombok.RequiredArgsConstructor;
@@ -28,14 +30,14 @@ public class PresencaService {
     public PresencaResponseDto registrarCheckin(PresencaRequestDto presencaRequestDto){
         Optional<Aluno> alunoId = alunoRepository.findById(presencaRequestDto.getIdAluno());
         if(alunoId.isEmpty()){
-            throw new RuntimeException("Aluno com ID informado não foi encontrado.");
+            throw new RecursoNaoEncontradoException("Aluno com ID informado não foi encontrado.");
         }
         Aluno aluno = alunoId.get();
 
         boolean matriculaVigente = matriculaService.alunoTemMatriculaVigente(aluno.getId());
 
         if(!matriculaVigente){
-            throw new RuntimeException("O aluno não possui matrícula vigente para realizar o check-in.");
+            throw new RegraNegocioException("O aluno não possui matrícula vigente para realizar o check-in.");
         }
 
         Presenca presenca = new Presenca();
@@ -49,7 +51,7 @@ public class PresencaService {
     public List<PresencaResponseDto> listarPresencasDoAluno(Long idAluno){
 
         if(alunoRepository.findById(idAluno).isEmpty()){
-            throw new RuntimeException("Aluno não encontrado.");
+            throw new RecursoNaoEncontradoException("Aluno não encontrado.");
         }
 
         List<Presenca> listPresenca = presencaRepository.findByAluno_idOrderByDataHoraCheckinDesc(idAluno);

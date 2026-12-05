@@ -6,6 +6,7 @@ import com.estudos.Academia.database.repository.aluno.AlunoRepository;
 import com.estudos.Academia.database.repository.avaliacaofisica.AvaliacaoFisicaRepository;
 import com.estudos.Academia.dto.avaliacaofisica.AvaliacaoFisicaRequestDto;
 import com.estudos.Academia.dto.avaliacaofisica.AvaliacaoFisicaResponseDto;
+import com.estudos.Academia.exception.RecursoNaoEncontradoException;
 import com.estudos.Academia.mapper.avaliacaofisica.AvaliacaoFisicaMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,7 +23,7 @@ public class AvaliacaoFisicaService {
 
     public AvaliacaoFisicaResponseDto registrarAvaliacao(Long idAluno, AvaliacaoFisicaRequestDto dto){
         Aluno aluno = alunoRepository.findById(idAluno)
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar aluno"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar aluno"));
 
         AvaliacaoFisica avaliacaoFisica = avaliacaoFisicaRepository.save(avaliacaoFisicaMapper.toEntity(dto,aluno));
 
@@ -31,7 +32,7 @@ public class AvaliacaoFisicaService {
 
     public List<AvaliacaoFisicaResponseDto> listarAvaliacoesDoAluno(Long idAluno){
         Aluno aluno = alunoRepository.findById(idAluno)
-                .orElseThrow(() -> new RuntimeException("Erro ao encontrar aluno"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar aluno"));
 
         List<AvaliacaoFisica> listaAvaliacaoFisica = avaliacaoFisicaRepository.findByAluno_IdOrderByDataAvaliacaoDesc(idAluno);
 
