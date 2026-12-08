@@ -1,5 +1,6 @@
 package com.estudos.Academia.database.model.aluno;
 
+import com.estudos.Academia.database.model.usuario.Usuario;
 import com.estudos.Academia.enums.Status;
 import jakarta.persistence.*;
 import lombok.*;
@@ -30,6 +31,10 @@ public class Aluno {
     // para colocar o enum em String
     @Enumerated(EnumType.STRING)
     private Status status;
+
+    @OneToOne
+    @JoinColumn(name = "usuario_id")
+    private Usuario usuario;
 
     // para preenche antes de ser inserida pela primeira vez no banco de dados
     @PrePersist

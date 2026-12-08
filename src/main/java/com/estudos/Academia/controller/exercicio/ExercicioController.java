@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,6 +39,7 @@ public class ExercicioController {
         return ResponseEntity.ok(exercicioId.get());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<ExercicioResponseDto> cadastrarExercicio(@RequestBody @Valid ExercicioRequestDto exercicioRequestDto){
         ExercicioResponseDto exercicio = exercicioService.cadastrarExercicio(exercicioRequestDto);
@@ -45,6 +47,7 @@ public class ExercicioController {
         return ResponseEntity.status(HttpStatus.CREATED).body(exercicio);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<ExercicioResponseDto> atualizarExercicio(@PathVariable Long id, @RequestBody @Valid ExercicioRequestDto exercicioRequestDto){
         ExercicioResponseDto exercicio = exercicioService.atualizarExercicios(id, exercicioRequestDto);
@@ -52,6 +55,7 @@ public class ExercicioController {
         return ResponseEntity.ok(exercicio);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletarExercicio(@PathVariable Long id){
         exercicioService.deletarExercicio(id);

@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,6 +39,7 @@ public class AulaController {
         return ResponseEntity.ok(aula.get());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<AulaResponseDto> criarAula(@RequestBody @Valid AulaRequestDto aulaRequestDto){
         AulaResponseDto aula = aulaService.criarAula(aulaRequestDto);
@@ -45,6 +47,7 @@ public class AulaController {
         return ResponseEntity.status(HttpStatus.CREATED).body(aula);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<AulaResponseDto> atualizarAula(@PathVariable Long id, @RequestBody @Valid  AulaRequestDto aulaRequestDto){
         AulaResponseDto aulaAtualizado = aulaService.atualizarAula(id, aulaRequestDto);

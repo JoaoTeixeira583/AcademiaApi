@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,6 +39,7 @@ public class PlanoController {
         return ResponseEntity.ok(planoId.get());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<PlanoResponseDto> cadastrarPlano(@RequestBody @Valid PlanoRequestDto planoRequestDto){
         PlanoResponseDto plano = planoService.cadastrarPlanos(planoRequestDto);
@@ -45,6 +47,7 @@ public class PlanoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(plano);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<PlanoResponseDto> atualizarPlano(@PathVariable Long id, @RequestBody @Valid PlanoRequestDto planoRequestDto){
         PlanoResponseDto plano = planoService.atualizarPlano(id, planoRequestDto);
@@ -52,6 +55,7 @@ public class PlanoController {
         return ResponseEntity.ok(plano);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletarPlano(@PathVariable Long id){
         planoService.deletarPlano(id);

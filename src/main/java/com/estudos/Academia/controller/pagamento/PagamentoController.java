@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class PagamentoController {
 
     private final PagamentoService pagamentoService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public ResponseEntity<List<PagamentoResponseDTO>> listarPagamentosDaMatricula(
             @PathVariable Long matriculaId
@@ -26,6 +28,7 @@ public class PagamentoController {
         return ResponseEntity.ok(pagamentoService.listarPagamentosDaMatricula(matriculaId));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<PagamentoResponseDTO> criarPagamento(
             @PathVariable Long matriculaId,
@@ -36,6 +39,7 @@ public class PagamentoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(pagamento);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/{pagamentoId}/pagar")
     public ResponseEntity<PagamentoResponseDTO> marcarPagamentoPago(@PathVariable Long pagamentoId,@PathVariable Long matriculaId){
         PagamentoResponseDTO pagamento = pagamentoService.marcarPagamentoComoPago(pagamentoId,matriculaId);

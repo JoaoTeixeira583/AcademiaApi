@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class ItemTreinoController {
 
     private final ItemTreinoService itemTreinoService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public ResponseEntity<List<ItemTreinoResponseDto>> listarItensDoTreino(
             @PathVariable Long idTreino
@@ -26,6 +28,7 @@ public class ItemTreinoController {
         return ResponseEntity.ok(itemTreinoService.listarItensDoTreino(idTreino));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<ItemTreinoResponseDto> adicionarItemAoTreino(
             @PathVariable Long idTreino,
@@ -36,6 +39,7 @@ public class ItemTreinoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(item);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{idItem}")
     public ResponseEntity<ItemTreinoResponseDto> atualizarItemDoTreino(
             @PathVariable Long idTreino,
@@ -48,6 +52,7 @@ public class ItemTreinoController {
         return ResponseEntity.ok(item);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{idItem}")
     public ResponseEntity<Void> removerItemDoTreino(
             @PathVariable Long idTreino,
