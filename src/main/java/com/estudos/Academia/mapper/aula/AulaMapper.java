@@ -2,6 +2,7 @@ package com.estudos.Academia.mapper.aula;
 
 import com.estudos.Academia.database.model.aula.Aula;
 import com.estudos.Academia.database.model.instrutor.Instrutor;
+import com.estudos.Academia.dto.aula.AulaInstrutorRequestDto;
 import com.estudos.Academia.dto.aula.AulaRequestDto;
 import com.estudos.Academia.dto.aula.AulaResponseDto;
 import org.springframework.stereotype.Component;
@@ -29,7 +30,21 @@ public class AulaMapper {
     }
 
     // metodo para transformar um dto para entity
-    public Aula toEntity(AulaRequestDto dto, Instrutor instrutor) {
+    public Aula toEntity(AulaInstrutorRequestDto aulaInstrutorRequestDto, Instrutor instrutor) {
+        Aula aula = new Aula();
+
+        aula.setInstrutor(instrutor);
+        aula.setNome(aulaInstrutorRequestDto.getNome());
+        aula.setDescricao(aulaInstrutorRequestDto.getDescricao());
+        aula.setDataHoraInicio(aulaInstrutorRequestDto.getDataHoraInicio());
+        aula.setDuracaoMinutos(aulaInstrutorRequestDto.getDuracaoMinutos());
+        aula.setCapacidade(aulaInstrutorRequestDto.getCapacidade());
+
+        return aula;
+    }
+
+    // metodo para transformar um dto para entity
+    public Aula toEntityAdmin(AulaRequestDto dto, Instrutor instrutor) {
         Aula aula = new Aula();
 
         aula.setInstrutor(instrutor);

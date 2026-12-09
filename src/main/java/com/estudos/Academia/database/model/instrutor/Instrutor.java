@@ -1,5 +1,6 @@
 package com.estudos.Academia.database.model.instrutor;
 
+import com.estudos.Academia.database.model.usuario.Usuario;
 import com.estudos.Academia.enums.Status;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -29,6 +30,11 @@ public class Instrutor {
 
     @Enumerated(EnumType.STRING)
     private Status status;
+
+    // essa relação serve porque um instrutor e um usuario
+    @OneToOne
+    @JoinColumn(name = "usuario_id")
+    private Usuario usuario;
 
     @PrePersist
     protected void iniciarAutomatico(){

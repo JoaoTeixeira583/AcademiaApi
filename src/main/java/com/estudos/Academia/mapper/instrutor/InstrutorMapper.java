@@ -2,6 +2,7 @@ package com.estudos.Academia.mapper.instrutor;
 
 
 import com.estudos.Academia.database.model.instrutor.Instrutor;
+import com.estudos.Academia.database.model.usuario.Usuario;
 import com.estudos.Academia.dto.instrutor.InstrutorRequestDto;
 import com.estudos.Academia.dto.instrutor.InstrutorResponseDto;
 import org.springframework.stereotype.Component;
@@ -23,7 +24,7 @@ public class InstrutorMapper {
     }
 
     // metodo para transformar um dto para entity
-    public Instrutor toEntity(InstrutorRequestDto instrutorRequestDto){
+    public Instrutor toEntity(InstrutorRequestDto instrutorRequestDto, Usuario usuario){
         Instrutor instrutor = new Instrutor();
 
         instrutor.setNome(instrutorRequestDto.getNome());
