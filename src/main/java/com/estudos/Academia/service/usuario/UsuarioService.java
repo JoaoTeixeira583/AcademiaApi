@@ -2,9 +2,11 @@ package com.estudos.Academia.service.usuario;
 
 import com.estudos.Academia.database.model.usuario.Usuario;
 import com.estudos.Academia.database.repository.usuario.UsuarioRepository;
+import com.estudos.Academia.dto.usuario.AlterarPerfilUsuarioRequestDto;
 import com.estudos.Academia.dto.usuario.CadastroUsuarioRequestDto;
 import com.estudos.Academia.dto.usuario.UsuarioResponseDto;
 import com.estudos.Academia.enums.perfil.Perfil;
+import com.estudos.Academia.exception.RecursoNaoEncontradoException;
 import com.estudos.Academia.exception.RegraNegocioException;
 import com.estudos.Academia.mapper.usuario.UsuarioMapper;
 import lombok.RequiredArgsConstructor;
@@ -27,5 +29,16 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.save(usuarioMapper.toEntity(dto,passwordEncoder.encode(dto.getSenha()), Perfil.ALUNO));
 
         return usuarioMapper.toDto(usuario);
+    }
+
+    public UsuarioResponseDto alterarPerfil(Long id, AlterarPerfilUsuarioRequestDto dto){
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar o usuario"));
+
+        usuario.setPerfil(dto.getPerfil());
+
+        Usuario usuarioInstrutor = usuarioRepository.save(usuario);
+
+        return usuarioMapper.toDto(usuarioInstrutor);
     }
 }

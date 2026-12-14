@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import org.springframework.security.access.AccessDeniedException;
 import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 
@@ -114,5 +115,20 @@ public class GlobalExceptionHandler {
                 .build();
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(apiErrorResponse);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> tratarAcessoNegado(
+            AccessDeniedException ex,HttpServletRequest request
+    ){
+        ApiErrorResponse apiErrorResponse = ApiErrorResponse.builder()
+                .dataHorarioErro(LocalDateTime.now())
+                .status(403)
+                .erro("Forbidden")
+                .mensagem("Você não tem permissão para acessar este recurso")
+                .path(request.getRequestURI())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(apiErrorResponse);
     }
 }

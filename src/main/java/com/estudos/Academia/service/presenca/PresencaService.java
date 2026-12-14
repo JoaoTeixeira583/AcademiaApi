@@ -4,7 +4,6 @@ import com.estudos.Academia.database.model.aluno.Aluno;
 import com.estudos.Academia.database.model.presenca.Presenca;
 import com.estudos.Academia.database.repository.aluno.AlunoRepository;
 import com.estudos.Academia.database.repository.presenca.PresencaRepository;
-import com.estudos.Academia.dto.presenca.PresencaRequestDto;
 import com.estudos.Academia.dto.presenca.PresencaResponseDto;
 import com.estudos.Academia.exception.RecursoNaoEncontradoException;
 import com.estudos.Academia.exception.RegraNegocioException;
@@ -27,12 +26,13 @@ public class PresencaService {
     private final PresencaMapper presencaMapper;
 
     // para registrar um checkin
-    public PresencaResponseDto registrarCheckin(PresencaRequestDto presencaRequestDto){
-        Optional<Aluno> alunoId = alunoRepository.findById(presencaRequestDto.getIdAluno());
-        if(alunoId.isEmpty()){
-            throw new RecursoNaoEncontradoException("Aluno com ID informado não foi encontrado.");
+    public PresencaResponseDto registrarCheckin(String email){
+        Optional<Aluno> alunoEmail = alunoRepository.findByUsuario_Email(email);
+
+        if(alunoEmail.isEmpty()){
+            throw new RecursoNaoEncontradoException("A conta autenticada não está associada a um aluno.");
         }
-        Aluno aluno = alunoId.get();
+        Aluno aluno = alunoEmail.get();
 
         boolean matriculaVigente = matriculaService.alunoTemMatriculaVigente(aluno.getId());
 
@@ -57,6 +57,17 @@ public class PresencaService {
         List<Presenca> listPresenca = presencaRepository.findByAluno_idOrderByDataHoraCheckinDesc(idAluno);
 
         return listPresenca.stream()
+                .map(presenca -> presencaMapper.toDto(presenca))
+                .toList();
+    }
+
+    public List<PresencaResponseDto> listarMinhasPresencas(String email){
+        Aluno aluno = alunoRepository.findByUsuario_Email(email)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("A conta autenticada não está associada a um aluno"));
+
+        List<Presenca> listaPresenca = presencaRepository.findByAluno_idOrderByDataHoraCheckinDesc(aluno.getId());
+
+        return listaPresenca.stream()
                 .map(presenca -> presencaMapper.toDto(presenca))
                 .toList();
     }

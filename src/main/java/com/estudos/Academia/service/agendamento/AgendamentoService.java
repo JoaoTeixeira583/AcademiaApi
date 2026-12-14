@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
+
 
 @Service
 @RequiredArgsConstructor
@@ -28,14 +28,14 @@ public class AgendamentoService {
     private final AlunoRepository alunoRepository;
     private final AulaRepository aulaRepository;
 
-    public AgendamentoResponseDto agendarAluno(Long idAluno,AgendamentoRequestDto dto){
-        Aluno aluno = alunoRepository.findById(idAluno)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar aluno"));
+    public AgendamentoResponseDto agendarAluno(String email,AgendamentoRequestDto dto){
+        Aluno aluno = alunoRepository.findByUsuario_Email(email)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("A conta autenticada não está associada a um aluno."));
 
         Aula aula = aulaRepository.findById(dto.getAulaId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar aula"));
 
-        boolean agendamentoDuplicado = agendamentoRepository.existsByAluno_IdAndAula_IdAndStatus(idAluno, dto.getAulaId(), StatusAgendamento.CONFIRMADO);
+        boolean agendamentoDuplicado = agendamentoRepository.existsByAluno_IdAndAula_IdAndStatus(aluno.getId(), dto.getAulaId(), StatusAgendamento.CONFIRMADO);
 
         if(agendamentoDuplicado){
             throw new RegraNegocioException("o aluno já tem uma reserva confirmada para essa aula.");
@@ -58,23 +58,23 @@ public class AgendamentoService {
         return agendamentoMapper.toDto(agendamentoSalvo);
     }
 
-    public List<AgendamentoResponseDto> listarAgendamentosDoAluno(Long idAluno){
-        Aluno aluno = alunoRepository.findById(idAluno)
-                .orElseThrow(()-> new RecursoNaoEncontradoException("Erro ao encontrar aluno"));
+    public List<AgendamentoResponseDto> listarAgendamentosDoAluno(String email){
+        Aluno aluno = alunoRepository.findByUsuario_Email(email)
+                .orElseThrow(()-> new RecursoNaoEncontradoException("A conta autenticada não está associada a um aluno"));
 
-        List<Agendamento> listaAgendamento = agendamentoRepository.findByAluno_IdOrderByDataHoraAgendamentoDesc(idAluno);
+        List<Agendamento> listaAgendamento = agendamentoRepository.findByAluno_IdOrderByDataHoraAgendamentoDesc(aluno.getId());
 
         return listaAgendamento.stream()
                 .map(agendamento -> agendamentoMapper.toDto(agendamento))
                 .toList();
     }
 
-    public AgendamentoResponseDto cancelarAgendamento(Long idAluno,Long idAgendamento){
+    public AgendamentoResponseDto cancelarAgendamento(String email,Long idAgendamento){
         Agendamento agendamento = agendamentoRepository.findById(idAgendamento)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar agendamento"));
 
-        Aluno aluno = alunoRepository.findById(idAluno)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Erro ao encontrar aluno"));
+        Aluno aluno = alunoRepository.findByUsuario_Email(email)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("A conta autenticada não está associada a um aluno"));
 
         if(!agendamento.getAluno().getId().equals(aluno.getId())){
             throw new RegraNegocioException("Este agendamento não pertence ao aluno informado.");
