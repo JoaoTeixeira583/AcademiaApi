@@ -26,8 +26,8 @@ public class AssistenteIaService {
     public String responderDuvida(String pergunta){
         List<Exercicio> listaExercicio = exercicioRepository.findAll();
 
-
-        List<String> listaExerciciosNomes =  listaExercicio.stream()
+        // seleciona os exercícios correspondentes
+        List<Exercicio> exerciciosEncontrados  =  listaExercicio.stream()
                 .filter(exercicio ->
                         // pq os split transforma em arrays de palavras
                         // converte esse array em um fluxo que pode ser usado em anyMatch
@@ -36,39 +36,29 @@ public class AssistenteIaService {
                                 .filter(palavra -> !List.of("com","de","da","do","para").contains(palavra))
                                 .anyMatch(palavra -> pergunta.toLowerCase().contains(palavra))
                 )
-                .map(exercicio ->
-                        "Nome: " + exercicio.getNome()
-                                + " | Descrição: " + exercicio.getDescricao()
-                                + " | Grupo Muscular: " + exercicio.getGrupoMuscular()
-                )
-                // transforma Stream<String> em uma List<String>
-                .collect(Collectors.toList());
+                .toList();
 
         String perguntaNormalizada = pergunta.toLowerCase();
 
+        // ver a pergunta geral
         boolean perguntaGeral = List.of(
                 "quais exercícios",
                 "todos os exercícios",
                 "exercícios cadastrados"
         ).stream().anyMatch(perguntaNormalizada::contains);
 
-        if(!perguntaGeral && listaExerciciosNomes.isEmpty()){
+        List<Exercicio> exerciciosCatalogo =
+                // se for pergunta geral coloca listaExercicio
+                // se for pergunta especifica coloca listaExerciciosNomes
+                perguntaGeral ? listaExercicio : exerciciosEncontrados;
+
+        // verificar se a pergunta e específica e nenhum exercicio foi encontrado
+        if(!perguntaGeral && exerciciosCatalogo.isEmpty()){
             return "Não encontrei esse exercício no catálogo.";
         }
 
-        String catalogoExercicios;
+        String catalogoExercicios = montarCatalogo(exerciciosCatalogo);
 
-        if (perguntaGeral) {
-            catalogoExercicios = listaExercicio.stream()
-                    .map(exercicio ->
-                            "Nome: " + exercicio.getNome()
-                                    + " | Descrição: " + exercicio.getDescricao()
-                                    + " | Grupo Muscular: " + exercicio.getGrupoMuscular())
-                    .collect(Collectors.joining("\n---\n"));
-        } else {
-            catalogoExercicios = listaExerciciosNomes.stream()
-                    .collect(Collectors.joining("\n---\n"));
-        }
         // montar uma solicitação para a ia local
         // começar montar a solicitação
           String repostasBruta  = chatClient.prompt()
@@ -87,8 +77,21 @@ public class AssistenteIaService {
                   .call()
                   // pega o texto da reposta e manda para o usuario
                   .content();
-
           return formatarResposta(repostasBruta);
+    }
+
+    // para montar um catologo
+    private String montarCatalogo(List<Exercicio> exerciciosCatalogo){
+        if(exerciciosCatalogo.isEmpty()){
+           return "Não há exercícios cadastrados.";
+        }
+
+        return exerciciosCatalogo.stream()
+                .map(exercicio ->
+                        "Nome: " + exercicio.getNome()
+                                + " | Descrição: " + exercicio.getDescricao()
+                                + " | Grupo Muscular: " + exercicio.getGrupoMuscular())
+                .collect(Collectors.joining("\n---\n"));
     }
 
     // formatar o texto repostas da ia
